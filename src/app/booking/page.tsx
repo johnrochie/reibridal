@@ -18,9 +18,9 @@ export default function BookingPage() {
       </section>
 
       <section className="py-20 px-6 lg:px-12 bg-charcoal-dark" id="booking">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-6xl mx-auto">
           <p className="font-sans font-light text-ivory/50 leading-relaxed max-w-md mb-12">
-            Prefer a date and tell us who is coming. We will confirm by email.
+            Choose a date and time for a private appointment. You&apos;ll get a confirmation by email straight away.
           </p>
           <BookingSection />
         </div>

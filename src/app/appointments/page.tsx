@@ -75,14 +75,7 @@ export default function AppointmentsPage() {
             </p>
           </div>
 
-          {/*
-            Instant Booking reads live availability from Evolution Media's
-            booking platform (evomedia-cms) and reserves the slot directly —
-            no redirect, no third-party embed. The Enquiry Form tab keeps
-            the original request-based flow alongside it. To swap in an
-            external embed instead (Calendly, Acuity, Square), set
-            NEXT_PUBLIC_BOOKING_EMBED_URL and BookingSection will iframe it.
-          */}
+          {/* /appointments redirects to /booking (next.config.js); kept for reference only. */}
           <BookingSection />
         </div>
       </section>
