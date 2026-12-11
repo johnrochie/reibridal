@@ -4,6 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/config';
 import { BOOKING_TIMEZONE, BUDGET_BANDS, bookingSettings } from '@/lib/booking/config';
+import TurnstileWidget from './TurnstileWidget';
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
 type Slot = { startsAt: string; time: string };
 type Day = { date: string; slots: Slot[] };
@@ -103,6 +106,8 @@ export default function BookingForm() {
     website: '',
   });
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [widgetKey, setWidgetKey] = useState(0);
   const [error, setError] = useState<{ field?: string; message: string } | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
 
@@ -151,14 +156,18 @@ export default function BookingForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!slot) return;
+    if (!slot || submitting) return;
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setError({ message: 'Please complete the check below, then confirm again.' });
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
       const res = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, guests: Number(form.guests), startsAt: slot.startsAt }),
+        body: JSON.stringify({ ...form, guests: Number(form.guests), startsAt: slot.startsAt, turnstileToken }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -178,6 +187,11 @@ export default function BookingForm() {
       setError({ message: 'We could not reach the booking system. Please check your connection and try again.' });
     } finally {
       setSubmitting(false);
+      // A bot-check token works once. Get a fresh one for any retry.
+      if (TURNSTILE_SITE_KEY) {
+        setTurnstileToken(null);
+        setWidgetKey((k) => k + 1);
+      }
     }
   }
 
@@ -278,21 +292,21 @@ export default function BookingForm() {
             <label htmlFor="bk-name" className={labelClass}>
               Full name *
             </label>
-            <input id="bk-name" required minLength={2} autoComplete="name" value={form.name} onChange={set('name')} className={inputClass} aria-describedby={describedBy('name')} />
+            <input id="bk-name" required minLength={2} maxLength={120} autoComplete="name" value={form.name} onChange={set('name')} className={inputClass} aria-describedby={describedBy('name')} />
             {fieldError('name')}
           </div>
           <div>
             <label htmlFor="bk-email" className={labelClass}>
               Email *
             </label>
-            <input id="bk-email" type="email" required autoComplete="email" value={form.email} onChange={set('email')} className={inputClass} placeholder="you@example.com" aria-describedby={describedBy('email')} />
+            <input id="bk-email" type="email" required maxLength={254} autoComplete="email" value={form.email} onChange={set('email')} className={inputClass} placeholder="you@example.com" aria-describedby={describedBy('email')} />
             {fieldError('email')}
           </div>
           <div>
             <label htmlFor="bk-phone" className={labelClass}>
               Phone *
             </label>
-            <input id="bk-phone" type="tel" required autoComplete="tel" value={form.phone} onChange={set('phone')} className={inputClass} placeholder="+353 …" aria-describedby={describedBy('phone')} />
+            <input id="bk-phone" type="tel" required maxLength={40} autoComplete="tel" value={form.phone} onChange={set('phone')} className={inputClass} placeholder="+353 …" aria-describedby={describedBy('phone')} />
             {fieldError('phone')}
           </div>
           <div>
@@ -347,11 +361,13 @@ export default function BookingForm() {
             <label htmlFor="bk-notes" className={labelClass}>
               Anything we should know
             </label>
-            <textarea id="bk-notes" rows={3} value={form.notes} onChange={set('notes')} className={`${inputClass} resize-none`} placeholder="Styles you love, designers you'd like to try, the venue…" />
+            <textarea id="bk-notes" rows={3} maxLength={1000} value={form.notes} onChange={set('notes')} className={`${inputClass} resize-none`} placeholder="Styles you love, designers you'd like to try, the venue…" />
           </div>
         </div>
 
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" value={form.website} onChange={set('website')} />
+
+        {TURNSTILE_SITE_KEY && <TurnstileWidget key={widgetKey} siteKey={TURNSTILE_SITE_KEY} onToken={setTurnstileToken} />}
 
         {error && !error.field && (
           <p className="mt-8 text-sm font-light text-red-300" role="alert">
@@ -360,7 +376,7 @@ export default function BookingForm() {
         )}
 
         <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-6">
-          <button type="submit" disabled={submitting} className="btn-filled disabled:opacity-50">
+          <button type="submit" disabled={submitting || Boolean(TURNSTILE_SITE_KEY && !turnstileToken)} className="btn-filled disabled:opacity-50">
             {submitting ? 'Booking…' : 'Confirm booking'}
           </button>
           <p className="text-xs font-light text-ivory/40 max-w-sm leading-relaxed">
@@ -492,8 +508,11 @@ export default function BookingForm() {
             </>
           ) : (
             <p className="font-sans font-light text-sm text-ivory/50 leading-relaxed">
-              Pick a highlighted date to see the free times. Appointments last about{' '}
-              {Math.round(bookingSettings.appointmentMinutes / 15) * 15} minutes.
+              Pick a highlighted date to see the free times. Appointments last{' '}
+              {bookingSettings.appointmentMinutes % 60 === 0
+                ? `${bookingSettings.appointmentMinutes / 60} hours`
+                : `about ${Math.round(bookingSettings.appointmentMinutes / 15) * 15} minutes`}
+              .
             </p>
           )}
         </div>

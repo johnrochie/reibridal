@@ -10,7 +10,8 @@ import {
   type BookingDetails,
 } from './emails';
 import { createEvent, deleteEvent, graphConfig, listBusy, sendMail, type GraphConfig } from './graph';
-import { availableSlots, candidateSlots, isOfferedSlot, overlaps, slotWindow, type BusyInterval, type DayAvailability } from './slots';
+import { availableSlots, candidateSlots, isOfferedSlot, outranks, overlaps, slotWindow, type BusyInterval, type DayAvailability } from './slots';
+import { cleanLine, cleanText } from './security';
 import { isYmd } from './time';
 
 /**
@@ -23,7 +24,10 @@ export type BookingMode = 'calendar' | 'demo' | 'off';
 
 export function bookingMode(): BookingMode {
   if (graphConfig()) return 'calendar';
-  if (process.env.BOOKING_DEMO === 'true') return 'demo';
+  // Demo mode invents availability, so it must never run on the live site: a
+  // forgotten BOOKING_DEMO=true would show brides fake times and drop their bookings.
+  const live = process.env.VERCEL_ENV === 'production';
+  if (process.env.BOOKING_DEMO === 'true' && !live) return 'demo';
   return 'off';
 }
 
@@ -52,13 +56,35 @@ function horizon(): { start: Date; end: Date } {
   return { start, end };
 }
 
+// The picker polls this; a short cache keeps Graph traffic (and throttling) down.
+// Booking itself always re-checks the live calendar, so a stale cache can only
+// show a slot that then fails politely with "just booked".
+const AVAILABILITY_TTL_MS = 20_000;
+let busyCache: { at: number; busy: BusyInterval[] } | null = null;
+let busyInFlight: Promise<BusyInterval[]> | null = null;
+
+function invalidateAvailability() {
+  busyCache = null;
+}
+
+async function cachedBusy(config: GraphConfig): Promise<BusyInterval[]> {
+  if (busyCache && Date.now() - busyCache.at < AVAILABILITY_TTL_MS) return busyCache.busy;
+  busyInFlight ??= (async () => {
+    const { start, end } = horizon();
+    const busy = await listBusy(config, start, end);
+    busyCache = { at: Date.now(), busy };
+    return busy;
+  })().finally(() => {
+    busyInFlight = null;
+  });
+  return busyInFlight;
+}
+
 export async function getAvailability(): Promise<DayAvailability[]> {
   const mode = bookingMode();
   if (mode === 'off') return [];
   if (mode === 'demo') return availableSlots(demoBusy());
-  const { start, end } = horizon();
-  const busy = await listBusy(graphConfig() as GraphConfig, start, end);
-  return availableSlots(busy);
+  return availableSlots(await cachedBusy(graphConfig() as GraphConfig));
 }
 
 // ── Validation ──────────────────────────────────────────────
@@ -75,21 +101,20 @@ export interface BookingInput {
 
 export type ValidationResult = { ok: true; value: BookingInput } | { ok: false; field: string; message: string };
 
-const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
 
 export function validateBooking(body: Record<string, unknown>, now = new Date()): ValidationResult {
   const startsAt = typeof body.startsAt === 'string' ? body.startsAt : '';
   if (!startsAt || Number.isNaN(Date.parse(startsAt))) {
     return { ok: false, field: 'startsAt', message: 'Please choose a time.' };
   }
-  const name = clean(body.name, 120);
+  const name = cleanLine(body.name, 120);
   if (name.length < 2) return { ok: false, field: 'name', message: 'Please enter your name.' };
-  const email = clean(body.email, 200).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+  const email = cleanLine(body.email, 254).toLowerCase();
+  if (!/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(email) || email.includes('..')) {
     return { ok: false, field: 'email', message: 'Please enter a valid email address.' };
   }
-  const phone = clean(body.phone, 40);
-  if (phone.replace(/[^\d]/g, '').length < 7) {
+  const phone = cleanLine(body.phone, 40);
+  if (!/^[+\d][\d\s().+-]*$/.test(phone) || phone.replace(/\D/g, '').length < 7 || phone.replace(/\D/g, '').length > 15) {
     return { ok: false, field: 'phone', message: 'Please enter a phone number we can reach you on.' };
   }
   let weddingDate: string | null = null;
@@ -111,7 +136,7 @@ export function validateBooking(body: Record<string, unknown>, now = new Date())
     }
     budget = String(body.budget);
   }
-  const notes = typeof body.notes === 'string' && body.notes.trim() ? body.notes.trim().slice(0, 2000) : null;
+  const notes = cleanText(body.notes, 1000) || null;
   return { ok: true, value: { startsAt: new Date(startsAt).toISOString(), name, email, phone, weddingDate, guests, budget, notes } };
 }
 
@@ -125,6 +150,38 @@ function referenceFor(input: BookingInput): string {
   return `REI-${hash.slice(0, 8).toUpperCase()}`;
 }
 
+// ── Concurrency ─────────────────────────────────────────────
+// Two requests for the same slot on this server instance run one after the
+// other, so the second always sees the first one's calendar event. Requests on
+// different instances are settled by the creation-time tiebreak in step 3.
+const slotQueues = new Map<string, Promise<unknown>>();
+
+async function withSlotLock<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const previous = slotQueues.get(key) ?? Promise.resolve();
+  const run = previous.catch(() => undefined).then(task);
+  const tail = run.catch(() => undefined);
+  slotQueues.set(key, tail);
+  try {
+    return await run;
+  } finally {
+    if (slotQueues.get(key) === tail) slotQueues.delete(key);
+  }
+}
+
+// A double-click or a retry from a flaky connection sends the same booking
+// twice. Remember recent outcomes so the second request gets the first answer
+// instead of "that time was just booked" for the bride's own appointment.
+const RECENT_TTL_MS = 10 * 60_000;
+const recentResults = new Map<string, { at: number; result: BookingResult }>();
+
+function remember(reference: string, result: BookingResult) {
+  const now = Date.now();
+  recentResults.forEach((v, k) => {
+    if (now - v.at > RECENT_TTL_MS) recentResults.delete(k);
+  });
+  if (result.ok) recentResults.set(reference, { at: now, result });
+}
+
 export async function createBooking(input: BookingInput): Promise<BookingResult> {
   const mode = bookingMode();
   if (mode === 'off') {
@@ -134,9 +191,24 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
     return { ok: false, code: 'slot_unavailable', message: 'That time is no longer available. Please choose another.' };
   }
 
+  const reference = referenceFor(input);
+  const done = recentResults.get(reference);
+  if (done && Date.now() - done.at <= RECENT_TTL_MS) return done.result;
+
+  return withSlotLock(input.startsAt, async () => {
+    // Another request for this exact booking may have finished while we queued.
+    const again = recentResults.get(reference);
+    if (again && Date.now() - again.at <= RECENT_TTL_MS) return again.result;
+
+    const result = await book(input, reference, mode);
+    remember(reference, result);
+    return result;
+  });
+}
+
+async function book(input: BookingInput, reference: string, mode: BookingMode): Promise<BookingResult> {
   const window = slotWindow(input.startsAt);
   const end = new Date(window.start.getTime() + bookingSettings.appointmentMinutes * 60_000);
-  const reference = referenceFor(input);
   const details: BookingDetails = { ...input, endsAt: end.toISOString(), reference };
 
   if (mode === 'demo') {
@@ -150,9 +222,10 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
 
   const config = graphConfig() as GraphConfig;
 
-  // 1. Check the calendar is still free for this slot.
+  // 1. Check the live calendar (never the cache) is still free for this slot.
   const before = await listBusy(config, window.start, window.end);
   if (before.some((b) => overlaps(window, b))) {
+    invalidateAvailability();
     return { ok: false, code: 'slot_unavailable', message: 'That time was just booked. Please choose another.' };
   }
 
@@ -165,14 +238,22 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
     location: `${siteConfig.name}, ${shopAddress()}`,
     transactionId: reference,
   });
+  invalidateAvailability();
 
-  // 3. If two brides booked the same slot at the same moment, the earlier event keeps it.
+  // 3. If another booking landed on this slot at the same moment, every
+  //    contender applies the same strict order and only the winner stays.
   const after = await listBusy(config, window.start, window.end);
-  const rivals = after.filter((b) => b.id !== created.id && overlaps(window, b));
-  const ours = after.find((b) => b.id === created.id);
-  const lost = rivals.some((r) => !r.createdAt || !ours?.createdAt || r.createdAt <= ours.createdAt);
+  const ours = after.find((b) => b.id === created.id) ?? { id: created.id, createdAt: null };
+  const lost = after.some((b) => b.id !== created.id && overlaps(window, b) && outranks(b, ours));
   if (lost) {
-    await deleteEvent(config, created.id).catch((err) => console.error('Booking rollback failed:', err));
+    try {
+      await deleteEvent(config, created.id);
+    } catch (err) {
+      // The slot stays blocked until the shop clears the stray event, which is
+      // safer than a double booking. Make it loud so it gets noticed.
+      console.error(`Booking ${reference}: could not remove losing event ${created.id}; clear it from the shop calendar.`, err);
+    }
+    invalidateAvailability();
     return { ok: false, code: 'slot_unavailable', message: 'That time was just booked. Please choose another.' };
   }
 

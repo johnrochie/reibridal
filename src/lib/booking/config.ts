@@ -20,14 +20,14 @@ export const WEEKLY_SLOTS: Record<number, string[]> = {
   3: ['10:00', '12:00', '14:00', '16:00'],
   4: ['10:00', '12:00', '14:00', '16:00'],
   5: ['10:00', '12:00', '14:00', '16:00'],
-  6: ['09:00', '11:00', '13:00', '15:00'],
+  6: ['10:00', '12:00', '14:00', '16:00'],
 };
 
 export const bookingSettings = {
   /** How long the calendar event lasts. */
-  appointmentMinutes: 90,
-  /** Kept clear after each appointment when checking for overlaps. */
-  bufferMinutes: 30,
+  appointmentMinutes: 120,
+  /** Kept clear after each appointment. 0 because the 2-hour slots run back to back. */
+  bufferMinutes: 0,
   /** Earliest a bride can book, counted from now. */
   minNoticeHours: 24,
   /** How far ahead slots are offered. */

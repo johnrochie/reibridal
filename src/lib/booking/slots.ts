@@ -72,6 +72,25 @@ export function overlaps(a: BusyInterval, b: BusyInterval): boolean {
   return a.start < b.end && b.start < a.end;
 }
 
+export interface RankedEvent {
+  id: string;
+  createdAt: Date | null;
+}
+
+/**
+ * Strict total order used when two bookings land on the same slot at once.
+ * The event created first wins; equal or missing creation times fall back to
+ * comparing ids, and an event with no creation time loses to one that has it.
+ * Because every contender applies the SAME order, exactly one of them keeps
+ * the slot (the old rule let both sides delete themselves, or both stay).
+ */
+export function outranks(a: RankedEvent, b: RankedEvent): boolean {
+  const ta = a.createdAt ? a.createdAt.getTime() : Number.POSITIVE_INFINITY;
+  const tb = b.createdAt ? b.createdAt.getTime() : Number.POSITIVE_INFINITY;
+  if (ta !== tb) return ta < tb;
+  return a.id < b.id;
+}
+
 /** Candidate slots with anything overlapping a busy interval removed. */
 export function availableSlots(busy: BusyInterval[], options: SlotOptions = {}): DayAvailability[] {
   return candidateSlots(options).map((day) => ({
