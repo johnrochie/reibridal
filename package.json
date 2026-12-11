@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "photos:ingest": "tsx scripts/ingest-photos.ts",
-    "catalogue:check": "tsx scripts/catalogue-check.ts"
+    "catalogue:check": "tsx scripts/catalogue-check.ts",
+    "booking:check": "tsx scripts/booking-check.ts && tsx scripts/booking-security-check.ts"
   },
   "dependencies": {
     "@next/font": "^14.0.0",

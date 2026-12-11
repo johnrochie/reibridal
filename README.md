@@ -53,8 +53,8 @@ src/
 │   │   └── page.tsx        # About us
 │   ├── contact/
 │   │   └── page.tsx        # Contact form
-│   ├── appointments/
-│   │   └── page.tsx        # Booking page
+│   ├── booking/
+│   │   └── page.tsx        # Booking page (Microsoft 365 calendar)
 │   ├── sitemap.ts          # Auto-generated sitemap
 │   └── robots.ts           # Search engine directives
 ├── components/
@@ -65,7 +65,8 @@ src/
 │       └── CookieBanner.tsx
 ├── lib/
 │   ├── config.ts           # ⭐ Site config (name, address, social links)
-│   └── data.ts             # ⭐ All editable content (gowns, designers, gallery)
+│   ├── booking/            # ⭐ Booking settings, slots, Microsoft Graph
+│   └── catalogue/          # Gown and designer records
 └── styles/
     └── globals.css
 ```
@@ -106,25 +107,25 @@ Edit `src/lib/config.ts` to update:
 
 ## 🔌 Integrations to Set Up
 
-### 1. Booking System
-In `src/app/appointments/page.tsx`, replace the placeholder with your booking widget:
+### 1. Appointment booking (Microsoft 365)
+`/booking` is REI Bridal's own booking form (`src/components/booking/BookingForm.tsx`).
+Brides pick a free slot, enter their details, and the booking is written straight
+into the shop's Microsoft 365 calendar. A notification goes to info@reibridal.ie
+and a confirmation with a calendar invite goes to the bride, both sent from the
+shop mailbox.
 
-```html
-<!-- Calendly example -->
-<div 
-  className="calendly-inline-widget" 
-  data-url="https://calendly.com/YOUR-LINK"
-  style={{minWidth: '320px', height: '700px'}}
-/>
-<script src="https://assets.calendly.com/assets/external/widget.js" async />
-```
+- **Weekly slots, length, notice, guest limit, budget bands:** `src/lib/booking/config.ts`
+- **Blocking time:** add a busy event in Outlook (an all-day "Closed" event closes the day).
+- **Microsoft setup:** register an app in Entra ID with application permissions
+  `Calendars.ReadWrite` and `Mail.Send`, grant admin consent, limit it to the
+  booking mailbox with an Exchange application access policy, then set the
+  `MS_*` variables in `.env.example`.
+- **Previews:** `BOOKING_DEMO=true` shows made-up times; nothing is saved or sent.
+- **Checks:** `npm run booking:check`
 
-### 2. Contact Form
-In `src/app/contact/page.tsx`, update the `<form>` action:
-
-**Option A — Netlify Forms:** Add `data-netlify="true"` attribute  
-**Option B — Formspree:** Change `action="https://formspree.io/f/YOUR_ID"`  
-**Option C — API Route:** Create `src/app/api/contact/route.ts`
+### 2. Contact form
+`/contact` posts to `src/app/api/enquiry/route.ts`, which delivers through Resend
+(`RESEND_API_KEY`) or a webhook (`ENQUIRY_WEBHOOK_URL`).
 
 ### 3. Google Analytics
 Add to `src/app/layout.tsx`:

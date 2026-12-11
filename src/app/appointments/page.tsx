@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import BookingSection from '@/components/booking/BookingSection';
 
-export const metadata: Metadata = {
-  title: 'Book an Appointment | REI Bridal',
+export const metadata: Metadata = pageMetadata({
+  title: 'Book an Appointment',
   description:
-    'Book your private bridal appointment at REI Bridal in Kerry, Ireland. Exclusive 2-hour appointments for an intimate, personal wedding dress experience.',
-};
+    'Book a private bridal appointment at REI Bridal in Killorglin, Co. Kerry.',
+  path: '/booking',
+});
 
 export default function AppointmentsPage() {
   const steps = [
@@ -75,14 +77,7 @@ export default function AppointmentsPage() {
             </p>
           </div>
 
-          {/*
-            Instant Booking reads live availability from Evolution Media's
-            booking platform (evomedia-cms) and reserves the slot directly —
-            no redirect, no third-party embed. The Enquiry Form tab keeps
-            the original request-based flow alongside it. To swap in an
-            external embed instead (Calendly, Acuity, Square), set
-            NEXT_PUBLIC_BOOKING_EMBED_URL and BookingSection will iframe it.
-          */}
+          {/* /appointments redirects to /booking (next.config.js); kept for reference only. */}
           <BookingSection />
         </div>
       </section>
