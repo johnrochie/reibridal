@@ -15,7 +15,7 @@ export default function BookingPage() {
       <section className="pt-40 pb-20 px-6 lg:px-12 bg-charcoal">
         <div className="max-w-8xl mx-auto">
           <span className="section-label mb-4 block">Private Appointments</span>
-          <h1 className="section-title text-ivory">Booking Form</h1>
+          <h1 className="section-title text-ivory">Book a Bridal Appointment</h1>
           <span className="block w-16 h-px bg-champagne mt-6" />
         </div>
       </section>
