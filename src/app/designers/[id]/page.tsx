@@ -141,7 +141,7 @@ export default async function DesignerDetailPage({ params }: Props) {
             To try these dresses in person, request a private appointment.
           </p>
           <Link href={siteConfig.appointmentUrl} className="btn-primary">
-            Booking Form
+            Book an Appointment
           </Link>
         </div>
       </section>

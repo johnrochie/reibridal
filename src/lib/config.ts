@@ -49,7 +49,7 @@ export function getMainNav() {
     { label: 'Designers', href: '/designers' },
     { label: 'FAQ', href: '/faq' },
     { label: 'Contact Us', href: '/contact' },
-    { label: 'Booking Form', href: '/booking' },
+    { label: 'Book an Appointment', href: '/booking' },
   ];
 }
 

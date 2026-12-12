@@ -18,7 +18,16 @@ const nextConfig = {
     ],
   },
   async redirects() {
-    return [{ source: '/appointments', destination: '/booking', permanent: false }];
+    return [
+      { source: '/appointments', destination: '/booking', permanent: false },
+      // One canonical host: send the bare domain to www so search engines see a single site.
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'reibridal.ie' }],
+        destination: 'https://www.reibridal.ie/:path*',
+        permanent: true,
+      },
+    ];
   },
   async headers() {
     return [
