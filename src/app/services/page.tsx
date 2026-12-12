@@ -23,7 +23,6 @@ const services = [
     features: [
       'Exclusive 2-hour private appointments',
       'Personalised gown selection prepared in advance',
-      'Complimentary champagne on arrival',
       'Expert styling guidance throughout',
       'Relaxed, pressure-free environment',
     ],
