@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const intro = `Discover ${designer.name} wedding dresses at REI Bridal, a luxury bridal boutique in Killorglin, Co. Kerry.`;
 
   return pageMetadata({
-    title: `${designer.name} Wedding Dresses in Kerry`,
+    title: `${designer.name} Wedding Dresses in Kerry, Ireland`,
     description: metaDescription(
       designer.shortBio || designer.description
         ? `${intro} ${designer.shortBio || designer.description}`

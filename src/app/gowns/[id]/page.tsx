@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `Try on the ${gown.name} wedding dress by ${gown.designer.name} at REI Bridal, a luxury bridal boutique in Killorglin, Co. Kerry. Book a private appointment.`;
 
   return pageMetadata({
-    title: `${gown.name} by ${gown.designer.name} | Wedding Dress`,
+    title: `${gown.name} by ${gown.designer.name} Wedding Dress`,
     description: metaDescription(description),
     path: `/gowns/${gown.slug}`,
     images: hero
