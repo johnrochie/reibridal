@@ -8,7 +8,7 @@ export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const navItems = getMainNav();
-  const menuItems = navItems.filter((item) => item.label !== 'Booking Form');
+  const menuItems = navItems.filter((item) => item.href !== siteConfig.appointmentUrl);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 40);
