@@ -88,6 +88,12 @@ const truvelle = {
   name: 'Truvelle',
 };
 
+const carolineTakvorian = {
+  id: 'designer.caroline-takvorian',
+  slug: 'caroline-takvorian',
+  name: 'Caroline Takvorian',
+};
+
 interface SampleGownOptions {
   sizes?: string[];
 }
@@ -208,5 +214,60 @@ export const localGowns: GownRecord[] = [
     'gowns/evora-anna-kara-1.jpg',
     'gowns/evora-anna-kara-2.jpg',
     'gowns/evora-anna-kara-3.jpg',
+  ]),
+
+  // Caroline Takvorian — gowns the boutique holds. Photography supplied by the designer.
+  // Lenny & Joey and Eden & Mars are treated as one listing each, as on the designer's list.
+  sampleGown(carolineTakvorian, 'lenny-joey-caroline-takvorian', 'Lenny & Joey', null, [
+    'gowns/lenny-joey-caroline-takvorian-1.jpg',
+    'gowns/lenny-joey-caroline-takvorian-2.jpg',
+    'gowns/lenny-joey-caroline-takvorian-3.jpg',
+    'gowns/lenny-joey-caroline-takvorian-4.jpg',
+    'gowns/lenny-joey-caroline-takvorian-5.jpg',
+    'gowns/lenny-joey-caroline-takvorian-6.jpg',
+    'gowns/lenny-joey-caroline-takvorian-7.jpg',
+    'gowns/lenny-joey-caroline-takvorian-8.jpg',
+    'gowns/lenny-joey-caroline-takvorian-9.jpg',
+    'gowns/lenny-joey-caroline-takvorian-10.jpg',
+    'gowns/lenny-joey-caroline-takvorian-11.jpg',
+    'gowns/lenny-joey-caroline-takvorian-12.jpg',
+    'gowns/lenny-joey-caroline-takvorian-13.jpg',
+  ]),
+  sampleGown(carolineTakvorian, 'eden-mars-caroline-takvorian', 'Eden & Mars', null, [
+    'gowns/eden-mars-caroline-takvorian-1.jpg',
+    'gowns/eden-mars-caroline-takvorian-2.jpg',
+    'gowns/eden-mars-caroline-takvorian-3.jpg',
+    'gowns/eden-mars-caroline-takvorian-4.jpg',
+  ]),
+  sampleGown(carolineTakvorian, 'satine-caroline-takvorian', 'Satine', null, [
+    'gowns/satine-caroline-takvorian-1.jpg',
+    'gowns/satine-caroline-takvorian-2.jpg',
+    'gowns/satine-caroline-takvorian-3.jpg',
+    'gowns/satine-caroline-takvorian-4.jpg',
+    'gowns/satine-caroline-takvorian-5.jpg',
+    'gowns/satine-caroline-takvorian-6.jpg',
+    'gowns/satine-caroline-takvorian-7.jpg',
+  ]),
+  sampleGown(carolineTakvorian, 'nova-caroline-takvorian', 'Nova', null, [
+    'gowns/nova-caroline-takvorian-1.jpg',
+    'gowns/nova-caroline-takvorian-2.jpg',
+    'gowns/nova-caroline-takvorian-3.jpg',
+  ]),
+  sampleGown(carolineTakvorian, 'liv-caroline-takvorian', 'Liv', null, [
+    'gowns/liv-caroline-takvorian-1.jpg',
+    'gowns/liv-caroline-takvorian-2.jpg',
+    'gowns/liv-caroline-takvorian-3.jpg',
+    'gowns/liv-caroline-takvorian-4.jpg',
+    'gowns/liv-caroline-takvorian-5.jpg',
+  ]),
+  sampleGown(carolineTakvorian, 'swan-caroline-takvorian', 'Swan', null, [
+    'gowns/swan-caroline-takvorian-1.jpg',
+    'gowns/swan-caroline-takvorian-2.jpg',
+    'gowns/swan-caroline-takvorian-3.jpg',
+    'gowns/swan-caroline-takvorian-4.jpg',
+  ]),
+  sampleGown(carolineTakvorian, 'comet-caroline-takvorian', 'Comet', null, [
+    'gowns/comet-caroline-takvorian-1.jpg',
+    'gowns/comet-caroline-takvorian-2.jpg',
   ]),
 ];
