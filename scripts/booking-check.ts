@@ -46,13 +46,15 @@ assert.equal(isOfferedSlot('2027-01-13T10:30:00.000Z', opts), false, 'off-patter
 assert.equal(isOfferedSlot('2027-01-12T10:00:00.000Z', opts), false, 'times inside the notice period are refused');
 
 // Validation.
-const good = { startsAt: '2027-01-13T10:00:00.000Z', name: 'Aoife Byrne', email: 'Aoife@Example.ie', phone: '+353 87 123 4567', guests: 2, budget: 'Not sure yet', weddingDate: '2027-09-04' };
+const good = { startsAt: '2027-01-13T10:00:00.000Z', name: 'Aoife Byrne', email: 'Aoife@Example.ie', phone: '+353 87 123 4567', weddingDate: '2027-09-04' };
 const ok = validateBooking(good, now);
 assert.ok(ok.ok);
 if (ok.ok) assert.equal(ok.value.email, 'aoife@example.ie');
 assert.equal(validateBooking({ ...good, phone: '12' }, now).ok, false);
-assert.equal(validateBooking({ ...good, guests: 9 }, now).ok, false);
-assert.equal(validateBooking({ ...good, budget: '€1m' }, now).ok, false);
+// Guests and budget are no longer collected: stray values are ignored, not stored.
+const extra = validateBooking({ ...good, guests: 9, budget: '€1m' }, now);
+assert.ok(extra.ok);
+if (extra.ok) assert.deepEqual(Object.keys(extra.value).sort(), ['email', 'name', 'notes', 'phone', 'startsAt', 'weddingDate']);
 assert.equal(validateBooking({ ...good, weddingDate: '2026-01-01' }, now).ok, false);
 assert.equal(validateBooking({ ...good, email: 'nope' }, now).ok, false);
 
@@ -65,8 +67,6 @@ const ics = bookingIcs({
   email: 'a@b.ie',
   phone: '1234567',
   weddingDate: null,
-  guests: 0,
-  budget: null,
   notes: null,
   reference: 'REI-TEST',
 });

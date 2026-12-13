@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { siteConfig } from '@/lib/config';
-import { BOOKING_TIMEZONE, BUDGET_BANDS, bookingSettings } from './config';
+import { BOOKING_TIMEZONE, bookingSettings } from './config';
 import {
   bookingIcs,
   brideConfirmation,
@@ -94,8 +94,6 @@ export interface BookingInput {
   email: string;
   phone: string;
   weddingDate: string | null;
-  guests: number;
-  budget: string | null;
   notes: string | null;
 }
 
@@ -125,19 +123,8 @@ export function validateBooking(body: Record<string, unknown>, now = new Date())
     }
     weddingDate = body.weddingDate;
   }
-  const guests = Number(body.guests ?? 0);
-  if (!Number.isInteger(guests) || guests < 0 || guests > bookingSettings.maxGuests) {
-    return { ok: false, field: 'guests', message: 'Please choose how many guests are coming.' };
-  }
-  let budget: string | null = null;
-  if (body.budget) {
-    if (!(BUDGET_BANDS as readonly string[]).includes(String(body.budget))) {
-      return { ok: false, field: 'budget', message: 'Please choose a budget from the list.' };
-    }
-    budget = String(body.budget);
-  }
   const notes = cleanText(body.notes, 1000) || null;
-  return { ok: true, value: { startsAt: new Date(startsAt).toISOString(), name, email, phone, weddingDate, guests, budget, notes } };
+  return { ok: true, value: { startsAt: new Date(startsAt).toISOString(), name, email, phone, weddingDate, notes } };
 }
 
 // ── Booking ─────────────────────────────────────────────────

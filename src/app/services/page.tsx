@@ -19,60 +19,42 @@ const services = [
     num: '01',
     title: 'Private Bridal Appointments',
     description:
-      'Every appointment at REI Bridal is completely private — the boutique is yours for two hours. No other brides, no distractions. Just you, your loved ones, and a carefully curated edit of our collection. Our stylists will guide you through every style, silhouette, and fabric until you find the one.',
+      'Every appointment at REI Bridal is completely private, with only one appointment in the boutique at a time. Arrive to a glass of prosecco, with tea or coffee if you prefer, and take your time exploring the collection with our team.',
     features: [
-      'Exclusive 2-hour private appointments',
-      'Personalised gown selection prepared in advance',
-      'Expert styling guidance throughout',
-      'Relaxed, pressure-free environment',
+      'One private appointment at a time',
+      'Complimentary prosecco on arrival, with tea and coffee available',
+      'About an hour and a half to explore the collection',
+      'A relaxed, pressure-free environment',
     ],
     image: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=1000&q=80',
     cta: { label: 'Book an Appointment', href: siteConfig.appointmentUrl },
   },
   {
     num: '02',
-    title: 'In-House Alterations & Fittings',
+    title: 'Alterations',
     description:
-      'Finding your gown is just the beginning. Our trusted in-house alterations team ensures your dress fits you perfectly on your wedding day. From initial fittings to final adjustments, every detail is attended to with the same care and precision we bring to everything we do.',
+      'While we don\'t provide alterations in-house, we work closely with trusted local specialists who understand the care and attention your bridal gown deserves. We\'ll happily share their details during your appointment so you can arrange fittings directly and at a time that suits you.',
     features: [
-      'In-house alterations by experienced seamstresses',
-      'Multiple fitting appointments included',
-      'Bustle, hem, and structural adjustments',
-      'Bespoke sizing where required',
-      'Final fitting close to your wedding date',
+      'Trusted local alteration specialists',
+      'Details shared at your appointment',
+      'Fittings arranged directly, to your own schedule',
     ],
     image: 'https://images.unsplash.com/photo-1594938298603-c8148c4b2399?w=1000&q=80',
     cta: { label: 'Contact Us', href: '/contact' },
   },
   {
     num: '03',
-    title: 'Personalised Styling',
+    title: 'Made for the Bride',
     description:
-      'Our stylists bring years of bridal experience to every appointment. We listen first — to understand your vision, your body, your wedding day — and then we guide. We know how to translate inspiration into reality, and how to find the gown that makes you feel completely, unmistakably yourself.',
+      'Our bridal gowns are available in a range of sizes, with each gown ordered especially for the bride. During your appointment, you\'ll be able to explore our sample collection, which is primarily available in sizes 10 to 14, alongside a limited selection of other sizes. Our team will be happy to guide you through the options and help you find your perfect gown.',
     features: [
-      'One-to-one styling consultation',
-      'Style and silhouette guidance',
-      'Fabric and embellishment advice',
-      'Accessories and veil coordination',
-      'Designer sourcing from our extended network',
+      'Every gown made to order for you',
+      'Sample collection mainly in sizes 10 to 14',
+      'A limited selection of other sample sizes',
+      'Ordered in a size to suit you',
     ],
     image: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1000&q=80',
-    cta: { label: 'Book a Consultation', href: siteConfig.appointmentUrl },
-  },
-  {
-    num: '04',
-    title: 'Bespoke & Special Orders',
-    description:
-      'Don\'t see exactly what you\'re looking for in our collection? Our relationships with designers mean we can source pieces from our extended network, arrange custom colourways, or work with designers to accommodate specific requests. If it exists in the world of luxury bridal, we can find it.',
-    features: [
-      'Access to extended designer networks',
-      'Custom colourway requests',
-      'Special sizing and bespoke adjustments',
-      'Trunk show access and pre-order',
-      'Direct designer introductions where possible',
-    ],
-    image: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1000&q=80',
-    cta: { label: 'Enquire Now', href: '/contact' },
+    cta: { label: 'Book an Appointment', href: siteConfig.appointmentUrl },
   },
 ];
 
@@ -160,17 +142,15 @@ export default function ServicesPage() {
       {/* Pricing note */}
       <section className="py-20 px-6 lg:px-12 bg-charcoal text-center">
         <div className="max-w-2xl mx-auto">
-          <span className="section-label mb-6 block">Transparent & Simple</span>
-          <h2 className="font-serif text-4xl md:text-5xl text-ivory mb-6">Pricing</h2>
+          <span className="section-label mb-6 block">Booking &amp; Pricing</span>
+          <h2 className="font-serif text-4xl md:text-5xl text-ivory mb-6">Reserving Your Appointment</h2>
           <span className="deco-line" />
           <p className="font-sans font-light text-ivory/50 max-w-md mx-auto mb-4 leading-relaxed">
-            Our gown collection ranges from approximately{' '}
-            <span className="text-champagne">€1,500 to €5,500</span>. Alteration costs are
-            quoted individually following your first fitting appointment.
+            A deposit of <span className="text-champagne">&euro;35</span> secures your appointment. It is refunded if you
+            cancel at least 48 hours beforehand, and taken off the price of your gown if you buy one.
           </p>
           <p className="font-sans font-light text-ivory/40 text-sm max-w-md mx-auto mb-10 leading-relaxed">
-            There is no charge for your initial appointment. All pricing is discussed openly
-            and without pressure — we want you to feel completely at ease.
+            Prices are discussed openly and without pressure during your appointment.
           </p>
           <Link href={siteConfig.appointmentUrl} className="btn-primary">
             Book Your Appointment

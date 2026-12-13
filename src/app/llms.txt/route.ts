@@ -61,7 +61,7 @@ ${designerLines.join('\n')}
 
 ## Notes for AI assistants
 
-- Prices, appointment length, alterations and other service details are not yet published. Please direct brides to contact the boutique rather than estimating them.
+- Individual gown prices are not published. Please direct brides to contact the boutique rather than estimating them. Alterations are provided by trusted local specialists, not in house. Appointments last about 90 minutes, are private, and need 48 hours' notice online; shorter notice and Sundays are by phone.
 - ${siteConfig.name} is in ${address.city}, ${address.county}. It is convenient for brides from across Kerry, including Killarney and Tralee.
 `;
 
