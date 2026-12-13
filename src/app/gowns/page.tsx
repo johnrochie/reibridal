@@ -43,7 +43,7 @@ export default async function GownsPage() {
                 The catalogue is being prepared. Book an appointment to view gowns in person.
               </p>
               <Link href={siteConfig.appointmentUrl} className="btn-dark">
-                Book a Consultation
+                Book an Appointment
               </Link>
             </div>
           )}
@@ -52,11 +52,11 @@ export default async function GownsPage() {
 
       <section className="py-20 px-6 bg-charcoal-dark border-t border-ivory/10 text-center">
         <p className="font-sans font-light text-ivory/60 mb-6 max-w-md mx-auto">
-          Can&apos;t find what you&apos;re looking for? Our stylists can source bespoke pieces
-          from our extended designer network.
+          Not sure which gown is for you? Book a private appointment and our team will guide you
+          through the collection.
         </p>
         <Link href={siteConfig.appointmentUrl} className="btn-dark">
-          Book a Consultation
+          Book an Appointment
         </Link>
       </section>
     </>

@@ -27,7 +27,7 @@ export default function TermsPage() {
       <section className="py-16 px-6 lg:px-12 bg-charcoal-deep">
         <div className="max-w-4xl mx-auto">
           <p className="text-sm font-light text-ivory/50 mb-12">
-            Last updated: January 2025
+            Last updated: December 2026
           </p>
 
           <LegalSection title="1. About Us">
@@ -47,9 +47,11 @@ export default function TermsPage() {
               {[
                 'Appointments are subject to availability and are confirmed only upon receipt of our confirmation email or call.',
                 'We ask that you arrive promptly. Late arrivals may result in a shortened appointment out of respect for other clients.',
-                'We recommend bringing no more than 2–3 guests to ensure the most relaxed experience.',
-                'We reserve the right to refuse entry to guests who are disruptive to the boutique environment.',
-                'Cancellations should be made with as much notice as possible. Please contact us at ' + siteConfig.email + (siteConfig.phone ? ' or ' + siteConfig.phone : '') + '.',
+                'Online appointments need at least 48 hours\u2019 notice and can be booked up to 60 days ahead. For an appointment at shorter notice, or on a Sunday, please contact us directly.',
+                'A deposit of \u20ac35 secures your appointment. It is refunded if you cancel at least 48 hours before your appointment. If you cancel later, or do not attend, the deposit is not refunded.',
+                'If you go on to buy a gown from us, your deposit is taken off the price of the gown.',
+                'The number of guests who may join you is agreed with you by phone when you arrange your appointment. We reserve the right to refuse entry to guests who are disruptive to the boutique environment.',
+                'To cancel or change your appointment, please contact us at ' + siteConfig.email + (siteConfig.phone ? ' or ' + siteConfig.phone : '') + '.',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-sm font-light text-ivory/60">
                   <span className="w-3 h-px bg-champagne mt-2.5 flex-shrink-0 block" />
@@ -67,7 +69,7 @@ export default function TermsPage() {
             <ul className="space-y-2 list-none pl-0">
               {[
                 'A non-refundable deposit is required to place a gown order. The amount will be confirmed at the time of purchase.',
-                'Gowns are made to order and are typically delivered within 4–6 months. Lead times are given in good faith and may vary by designer.',
+                'Every gown is made to order for the bride. We will tell you the expected delivery time when you order, and it may vary by designer.',
                 'Prices are confirmed in writing at the time of order. All prices are in Euro (€) and inclusive of VAT where applicable.',
                 'REI Bridal acts as a retailer for the designers we stock. Specific designer terms may also apply.',
               ].map((item) => (
@@ -90,9 +92,10 @@ export default function TermsPage() {
 
           <LegalSection title="5. Alterations">
             <p>
-              Alteration services are available in-house and are quoted separately. Alterations begin
-              only once the gown has arrived and a fitting appointment has been completed. REI Bridal
-              is not responsible for alterations carried out by third parties.
+              We do not carry out alterations ourselves. We work with trusted local specialists and will
+              share their details at your appointment so you can arrange fittings directly with them.
+              Their services and prices are agreed between you and them, and REI Bridal is not
+              responsible for alterations carried out by third parties.
             </p>
           </LegalSection>
 

@@ -236,7 +236,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         type: 'p',
-        text: 'At REI Bridal, your appointment is entirely private. The boutique is yours. We will welcome you and your guests, offer you champagne, and spend a few minutes getting to know you — your wedding date, your venue, your vision, and how you want to feel on the day.',
+        text: 'At REI Bridal, your appointment is entirely private. The boutique is yours. We will welcome you and your guests, offer you a glass of prosecco, and spend a few minutes getting to know you — your wedding date, your venue, your vision, and how you want to feel on the day.',
       },
       {
         type: 'p',

@@ -6,8 +6,9 @@
  * "Closed" event) removes the slots it overlaps, so the shop blocks time from
  * Outlook rather than from the website.
  *
- * TO CONFIRM WITH REI: slot times, appointment length, guest limit and budget
- * bands are working defaults based on the published opening hours.
+ * Confirmed by REI (Dec 2026): Tuesday to Saturday, four start times, 90-minute
+ * appointments with a 30-minute reset, 48 hours' notice, 60 days ahead. Shorter
+ * notice is handled by phone. Guests are agreed on the phone, not in the form.
  */
 
 export const BOOKING_TIMEZONE = 'Europe/Dublin';
@@ -25,25 +26,13 @@ export const WEEKLY_SLOTS: Record<number, string[]> = {
 
 export const bookingSettings = {
   /** How long the calendar event lasts. */
-  appointmentMinutes: 120,
-  /** Kept clear after each appointment. 0 because the 2-hour slots run back to back. */
-  bufferMinutes: 0,
+  appointmentMinutes: 90,
+  /** Kept clear after each appointment to reset the room. 90 + 30 fills each 2-hour start. */
+  bufferMinutes: 30,
   /** Earliest a bride can book, counted from now. */
-  minNoticeHours: 24,
+  minNoticeHours: 48,
   /** How far ahead slots are offered. */
-  horizonDays: 90,
-  /** Highest number of guests offered in the form. */
-  maxGuests: 4,
+  horizonDays: 60,
   /** Subject prefix for events written to the shop calendar. */
   eventSubject: 'Bridal appointment',
 };
-
-export const BUDGET_BANDS = [
-  'Under €1,500',
-  '€1,500 – €2,500',
-  '€2,500 – €3,500',
-  '€3,500+',
-  'Not sure yet',
-] as const;
-
-export type BudgetBand = (typeof BUDGET_BANDS)[number];

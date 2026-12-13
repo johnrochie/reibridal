@@ -21,6 +21,7 @@ import {
   readJsonBody,
   verifyTurnstile,
 } from '../src/lib/booking/security';
+import { bookingSettings } from '../src/lib/booking/config';
 import { bookingMode, createBooking, getAvailability, validateBooking, type BookingInput } from '../src/lib/booking/service';
 
 async function main() {
@@ -90,7 +91,7 @@ assert.equal(
 
 // ── Validation after hardening ──────────────────────────────
 const now = new Date('2027-01-12T08:00:00Z');
-const good = { startsAt: '2027-01-13T10:00:00.000Z', name: 'Aoife Byrne', email: 'aoife@example.ie', phone: '+353 87 123 4567', guests: 1 };
+const good = { startsAt: '2027-01-13T10:00:00.000Z', name: 'Aoife Byrne', email: 'aoife@example.ie', phone: '+353 87 123 4567' };
 assert.equal(validateBooking(good, now).ok, true);
 assert.equal(validateBooking({ ...good, email: 'a@b' }, now).ok, false, 'needs a real domain');
 assert.equal(validateBooking({ ...good, email: 'a..b@example.ie' }, now).ok, false);
@@ -181,12 +182,10 @@ const person = (n: number, slot = slots[0]): BookingInput => ({
   email: `bride${n}@example.ie`,
   phone: '0871234567',
   weddingDate: null,
-  guests: 0,
-  budget: null,
   notes: null,
 });
 
-// The agreed schedule: Tuesday to Saturday, 2-hour slots starting 10, 12, 2 and 4 (4pm is the last start).
+// The agreed schedule: Tuesday to Saturday, a 90-minute appointment plus 30 minutes to reset, starting 10, 12, 2 and 4 (4pm is the last start).
 const allDays = candidateSlots();
 const inShopTime = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Dublin', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(iso));
@@ -203,10 +202,10 @@ assert.ok(fullDays.length > 30, 'Tuesday to Saturday offer four slots a day');
 assert.ok(allDays.every((d) => d.slots.every((s) => s.time <= '16:00')), '4pm is the last start');
 assert.ok(allDays.some((d) => new Date(`${d.date}T12:00:00Z`).getUTCDay() === 6 && d.slots.length === 4), 'Saturday uses the same four slots');
 
-// Back-to-back 2-hour slots: an appointment at 10:00 must not block 12:00.
+// 90-minute appointments with a 30-minute reset fill each 2-hour start without colliding with the next.
 const sample = fullDays[0].slots;
 assert.equal(slotWindow(sample[0].startsAt).end.toISOString(), new Date(new Date(sample[0].startsAt).getTime() + 2 * 3600_000).toISOString());
-assert.equal(overlaps(slotWindow(sample[0].startsAt), slotWindow(sample[1].startsAt)), false, 'adjacent 2-hour slots do not collide');
+assert.equal(overlaps(slotWindow(sample[0].startsAt), slotWindow(sample[1].startsAt)), false, 'adjacent slots do not collide');
 assert.equal(overlaps(slotWindow(sample[0].startsAt), slotWindow(sample[0].startsAt)), true);
 
 assert.equal(bookingMode(), 'calendar');
@@ -286,3 +285,14 @@ main().catch((err) => {
   console.error(err);
   process.exit(1);
 });
+
+// Agreed rules: 48 hours' notice, 60 days ahead, 90-minute appointments.
+assert.equal(bookingSettings.minNoticeHours, 48);
+assert.equal(bookingSettings.horizonDays, 60);
+assert.equal(bookingSettings.appointmentMinutes, 90);
+assert.equal(bookingSettings.bufferMinutes, 30);
+assert.ok(candidateSlots().length <= 60, 'no slots are offered beyond 60 days');
+assert.ok(
+  candidateSlots().every((d) => d.slots.every((s) => new Date(s.startsAt).getTime() >= Date.now() + 48 * 3600_000)),
+  'no slot is offered inside the 48-hour notice period'
+);

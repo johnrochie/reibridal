@@ -23,9 +23,9 @@ export const siteConfig = {
     pinterest: 'https://www.pinterest.ie/reibridal',
   },
   openingHours: [
-    { day: 'Tuesday – Friday', hours: '10:00 – 18:00' },
-    { day: 'Saturday', hours: '09:00 – 17:00' },
-    { day: 'Sunday & Monday', hours: 'By Appointment' },
+    { day: 'Tuesday – Saturday', hours: '10:00 – 18:00' },
+    { day: 'Sunday', hours: 'By special request' },
+    { day: 'Monday', hours: 'Closed' },
   ],
   appointmentUrl: '/booking',
   /**

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/config';
-import { BOOKING_TIMEZONE, BUDGET_BANDS, bookingSettings } from '@/lib/booking/config';
+import { BOOKING_TIMEZONE, bookingSettings } from '@/lib/booking/config';
 import TurnstileWidget from './TurnstileWidget';
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
@@ -100,8 +100,6 @@ export default function BookingForm() {
     email: '',
     phone: '',
     weddingDate: '',
-    guests: '0',
-    budget: '',
     notes: '',
     website: '',
   });
@@ -167,7 +165,7 @@ export default function BookingForm() {
       const res = await fetch('/api/booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, guests: Number(form.guests), startsAt: slot.startsAt, turnstileToken }),
+        body: JSON.stringify({ ...form, startsAt: slot.startsAt, turnstileToken }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -316,46 +314,6 @@ export default function BookingForm() {
             <input id="bk-wedding" type="date" min={today} value={form.weddingDate} onChange={set('weddingDate')} className={`${inputClass} [color-scheme:dark]`} aria-describedby={describedBy('weddingDate')} />
             <p className="mt-2 text-xs font-light text-ivory/40">Leave blank if it isn&apos;t set yet.</p>
             {fieldError('weddingDate')}
-          </div>
-          <div>
-            <label htmlFor="bk-guests" className={labelClass}>
-              Guests coming with you
-            </label>
-            <select id="bk-guests" value={form.guests} onChange={set('guests')} className={`${inputClass} cursor-pointer [&>option]:bg-charcoal-dark`} aria-describedby={describedBy('guests')}>
-              <option value="0">Just me</option>
-              {Array.from({ length: bookingSettings.maxGuests }, (_, i) => i + 1).map((n) => (
-                <option key={n} value={String(n)}>
-                  {n} guest{n === 1 ? '' : 's'}
-                </option>
-              ))}
-            </select>
-            {fieldError('guests')}
-          </div>
-          <div className="sm:col-span-2">
-            <span className={labelClass} id="bk-budget-label">
-              Budget for your gown
-            </span>
-            <div role="radiogroup" aria-labelledby="bk-budget-label" className="flex flex-wrap gap-2">
-              {BUDGET_BANDS.map((band) => {
-                const active = form.budget === band;
-                return (
-                  <button
-                    key={band}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setForm((f) => ({ ...f, budget: active ? '' : band }))}
-                    className={`px-4 py-2 border text-sm font-light transition-colors ${
-                      active ? 'border-champagne text-champagne bg-champagne/10' : 'border-ivory/20 text-ivory/70 hover:border-champagne/60'
-                    }`}
-                  >
-                    {band}
-                  </button>
-                );
-              })}
-            </div>
-            <p className="mt-2 text-xs font-light text-ivory/40">Optional. It helps us prepare gowns for you.</p>
-            {fieldError('budget')}
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="bk-notes" className={labelClass}>
@@ -509,10 +467,10 @@ export default function BookingForm() {
           ) : (
             <p className="font-sans font-light text-sm text-ivory/50 leading-relaxed">
               Pick a highlighted date to see the free times. Appointments last{' '}
-              {bookingSettings.appointmentMinutes % 60 === 0
-                ? `${bookingSettings.appointmentMinutes / 60} hours`
-                : `about ${Math.round(bookingSettings.appointmentMinutes / 15) * 15} minutes`}
-              .
+              {bookingSettings.appointmentMinutes === 90
+                ? 'about an hour and a half'
+                : `about ${bookingSettings.appointmentMinutes} minutes`}
+              . Need an appointment sooner than {bookingSettings.minNoticeHours} hours from now, or on a Sunday? Please {siteConfig.phone ? `call us on ${siteConfig.phone}` : 'get in touch'}.
             </p>
           )}
         </div>

@@ -9,8 +9,6 @@ export interface BookingDetails {
   email: string;
   phone: string;
   weddingDate: string | null;
-  guests: number;
-  budget: string | null;
   notes: string | null;
   reference: string;
 }
@@ -29,11 +27,6 @@ export function shopAddress(): string {
   return [a.street, a.city, a.county, a.postcode].filter(Boolean).join(', ');
 }
 
-function guestsLabel(n: number): string {
-  if (n === 0) return 'Just the bride';
-  return `${n} guest${n === 1 ? '' : 's'}`;
-}
-
 function weddingLabel(ymd: string | null): string {
   if (!ymd) return 'Not set yet';
   const [y, m, d] = ymd.split('-').map(Number);
@@ -49,8 +42,6 @@ function rows(b: BookingDetails): [string, string][] {
     ['Email', b.email],
     ['Phone', b.phone],
     ['Wedding date', weddingLabel(b.weddingDate)],
-    ['Guests', guestsLabel(b.guests)],
-    ['Budget', b.budget ?? 'Not given'],
     ['Notes', b.notes ?? '—'],
     ['Reference', b.reference],
   ];
@@ -101,7 +92,7 @@ export function brideConfirmation(b: BookingDetails) {
       `<h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 16px">You're booked in, ${escapeHtml(first)}</h1>
 <p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2a2a2c;margin:0 0 8px"><strong>${escapeHtml(when)}</strong></p>
 <p style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#2a2a2c;margin:0 0 20px">${escapeHtml(siteConfig.name)}, ${escapeHtml(shopAddress())}</p>
-<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#555;margin:0 0 20px">We've attached a calendar invite. If you need to change or cancel, just reply to this email and we'll sort it out.</p>
+<p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#555;margin:0 0 20px">We've attached a calendar invite. If you need to change or cancel, please let us know at least 48 hours before your appointment by replying to this email. A &euro;35 deposit secures your appointment: it is refunded if you cancel with 48 hours' notice or more, lost if you cancel later or do not attend, and taken off the price of your gown if you buy one.</p>
 <p style="font-family:Arial,sans-serif;font-size:12px;color:#7a7266;margin:0">Reference ${escapeHtml(b.reference)}</p>`
     ),
   };
