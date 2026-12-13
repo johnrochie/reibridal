@@ -19,21 +19,28 @@ export default function CookiePolicyPage() {
       name: 'Strictly Necessary',
       required: true,
       description:
-        'These cookies are essential for the website to function and cannot be disabled. They include cookies that remember your cookie consent choice.',
-      examples: 'rei-cookie-consent',
+        'These are essential for the website to work. We store a note of your choice on the cookie notice in your browser\u2019s local storage so we do not ask you again on every page. It stays on your device until you clear your browser data.',
+      examples: 'rei-cookie-consent (browser local storage)',
+    },
+    {
+      name: 'Security and spam protection',
+      required: true,
+      description:
+        'Our booking form uses Cloudflare Turnstile to check that a request comes from a person and not an automated program. It runs in your browser while you use the form and may use cookies or similar technology for that purpose only. It is not used for advertising or tracking you across sites.',
+      examples: 'Cloudflare Turnstile (booking form only)',
     },
     {
       name: 'Analytics',
       required: false,
       description:
-        'These cookies help us understand how visitors interact with our website by collecting and reporting information anonymously. We use this data to improve the site.',
-      examples: 'Google Analytics (_ga, _gid)',
+        'We do not currently use analytics cookies or any tool that measures how visitors use the site. If that changes we will update this page and ask for your consent first.',
+      examples: 'None currently active',
     },
     {
       name: 'Marketing',
       required: false,
       description:
-        'These cookies may be set through our site by social media services such as Instagram and Facebook to build a profile of your interests. We do not currently use active marketing cookies.',
+        'We do not use advertising or marketing cookies. Our links to Instagram, Facebook and Pinterest are ordinary links. Those services only set their own cookies if you visit them.',
       examples: 'None currently active',
     },
   ];
@@ -51,7 +58,7 @@ export default function CookiePolicyPage() {
       <section className="py-16 px-6 lg:px-12 bg-charcoal-deep">
         <div className="max-w-4xl mx-auto">
           <p className="text-sm font-light text-ivory/50 mb-12">
-            Last updated: January 2025
+            Last updated: December 2026
           </p>
 
           <div className="mb-12">
@@ -93,9 +100,9 @@ export default function CookiePolicyPage() {
           <div className="mb-12">
             <h2 className="font-serif text-2xl text-ivory mb-4">Managing Your Cookies</h2>
             <p className="font-sans font-light text-ivory/60 leading-relaxed text-sm mb-4">
-              When you first visit our website, you will be shown a cookie banner allowing you to accept
-              or decline non-essential cookies. You can change your preferences at any time by clearing
-              your browser cookies and revisiting the site.
+              When you first visit, a short notice explains how we use cookies. Because we only use the
+              essential items above, there is nothing optional to switch on. You can clear the note of your
+              choice at any time by clearing your browser data for this site.
             </p>
             <p className="font-sans font-light text-ivory/60 leading-relaxed text-sm">
               You can also control cookies through your browser settings. Most browsers allow you to
@@ -115,8 +122,8 @@ export default function CookiePolicyPage() {
           <div className="mb-12">
             <h2 className="font-serif text-2xl text-ivory mb-4">Third-Party Cookies</h2>
             <p className="font-sans font-light text-ivory/60 leading-relaxed text-sm">
-              Some of our pages may include content from third-party services (such as embedded social
-              media or booking widgets). These services may set their own cookies, which are subject to
+              Some of our pages may include content from third-party services (such as the Cloudflare
+              spam check on our booking form). These services may set their own cookies, which are subject to
               their respective privacy policies. We have no control over these cookies.
             </p>
           </div>
