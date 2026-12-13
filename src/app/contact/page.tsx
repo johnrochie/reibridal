@@ -34,6 +34,7 @@ export default function ContactPage() {
                   <p>{siteConfig.address.street}</p>
                   <p>{siteConfig.address.city}</p>
                   <p>{siteConfig.address.county}</p>
+                  {siteConfig.address.postcode && <p>{siteConfig.address.postcode}</p>}
                   <p>{siteConfig.address.country}</p>
                 </address>
               </div>
