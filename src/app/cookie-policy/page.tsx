@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/config';
+import { analyticsEnabled } from '@/lib/analytics';
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -29,13 +30,21 @@ export default function CookiePolicyPage() {
         'Our booking form uses Cloudflare Turnstile to check that a request comes from a person and not an automated program. It runs in your browser while you use the form and may use cookies or similar technology for that purpose only. It is not used for advertising or tracking you across sites.',
       examples: 'Cloudflare Turnstile (booking form only)',
     },
-    {
-      name: 'Analytics',
-      required: false,
-      description:
-        'We do not currently use analytics cookies or any tool that measures how visitors use the site. If that changes we will update this page and ask for your consent first.',
-      examples: 'None currently active',
-    },
+    analyticsEnabled
+      ? {
+          name: 'Analytics',
+          required: false,
+          description:
+            'With your permission, we use Google Analytics to count visitors and see which pages are used, so we can improve the website. It sets cookies on your device and sends information such as your IP address (shortened), device and pages visited to Google. We only load it after you click Accept, and you can withdraw consent at any time using Cookie Settings in the footer. Cookies last up to 2 years.',
+          examples: 'Google Analytics (_ga, _ga_*)',
+        }
+      : {
+          name: 'Analytics',
+          required: false,
+          description:
+            'We do not currently use analytics cookies or any tool that measures how visitors use the site. If that changes we will update this page and ask for your consent first.',
+          examples: 'None currently active',
+        },
     {
       name: 'Marketing',
       required: false,
@@ -100,9 +109,9 @@ export default function CookiePolicyPage() {
           <div className="mb-12">
             <h2 className="font-serif text-2xl text-ivory mb-4">Managing Your Cookies</h2>
             <p className="font-sans font-light text-ivory/60 leading-relaxed text-sm mb-4">
-              When you first visit, a short notice explains how we use cookies. Because we only use the
-              essential items above, there is nothing optional to switch on. You can clear the note of your
-              choice at any time by clearing your browser data for this site.
+              When you first visit, a short notice explains how we use cookies. {analyticsEnabled
+                ? 'Analytics cookies are off until you accept them. You can change your choice at any time using Cookie Settings in the footer of every page.'
+                : 'Because we only use the essential items above, there is nothing optional to switch on.'}
             </p>
             <p className="font-sans font-light text-ivory/60 leading-relaxed text-sm">
               You can also control cookies through your browser settings. Most browsers allow you to

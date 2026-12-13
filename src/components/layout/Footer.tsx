@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getMainNav, siteConfig } from '@/lib/config';
+import CookieSettingsLink from '@/components/analytics/CookieSettingsLink';
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -154,6 +155,7 @@ export default function Footer() {
             <Link href="/cookie-policy" className="text-xs font-light text-ivory/30 hover:text-champagne transition-colors">
               Cookie Policy
             </Link>
+            <CookieSettingsLink className="text-xs font-light text-ivory/30 hover:text-champagne transition-colors" />
             <Link href="/terms" className="text-xs font-light text-ivory/30 hover:text-champagne transition-colors">
               Terms
             </Link>
