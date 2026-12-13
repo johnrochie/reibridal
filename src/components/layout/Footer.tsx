@@ -138,7 +138,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-champagne/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-xs font-light text-ivory/30">
-            © {year} REI Bridal. All rights reserved. ·{' '}
+            © {year} REI Bridal. Registered business name, CRO no. {siteConfig.legal.croNumber}. All rights reserved. ·{' '}
             <a
               href="https://evomedia.site"
               target="_blank"
@@ -148,7 +148,7 @@ export default function Footer() {
               Website by EvoMedia
             </a>
           </p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/privacy-policy" className="text-xs font-light text-ivory/30 hover:text-champagne transition-colors">
               Privacy Policy
             </Link>

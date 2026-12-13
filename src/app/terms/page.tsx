@@ -32,7 +32,7 @@ export default function TermsPage() {
 
           <LegalSection title="1. About Us">
             <p>
-              REI Bridal is a luxury bridal boutique located at {siteConfig.address.street},{' '}
+              REI Bridal (registered business name, CRO no. {siteConfig.legal.croNumber}) is a luxury bridal boutique located at {siteConfig.address.street},{' '}
               {siteConfig.address.city}, {siteConfig.address.county}, Ireland. By using our website
               ({siteConfig.url}) or booking an appointment with us, you agree to these Terms &amp; Conditions.
             </p>

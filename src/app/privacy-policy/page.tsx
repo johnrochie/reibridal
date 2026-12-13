@@ -36,8 +36,8 @@ export default function PrivacyPolicyPage() {
             <p>
               REI Bridal (&ldquo;we&rdquo;, &ldquo;us&rdquo;, &ldquo;our&rdquo;) is a bridal boutique at{' '}
               {siteConfig.address.street}, {siteConfig.address.city}, {siteConfig.address.county}
-              {siteConfig.address.postcode ? `, ${siteConfig.address.postcode}` : ''}, Ireland. We are the data
-              controller for the personal data described in this policy.
+              {siteConfig.address.postcode ? `, ${siteConfig.address.postcode}` : ''}, Ireland. We trade as a sole trader under the registered business name REI Bridal
+              (CRO no. {siteConfig.legal.croNumber}), and we are the data controller for the personal data described in this policy.
             </p>
             <p className="mt-4">
               This policy explains what personal data we collect through this website, why we collect it, who we

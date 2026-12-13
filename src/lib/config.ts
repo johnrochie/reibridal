@@ -4,6 +4,11 @@ export const siteConfig = {
   description:
     'REI Bridal is a luxury bridal boutique in Killorglin, Co. Kerry. Book a private appointment to view the collection.',
   url: 'https://www.reibridal.ie',
+  /** Sole trader trading as REI Bridal. Not VAT registered. */
+  legal: {
+    tradingName: 'REI Bridal',
+    croNumber: '782760',
+  },
   email: 'info@reibridal.ie',
   /** Leave blank until confirmed — empty values are hidden on the site and in structured data. */
   phone: '',
