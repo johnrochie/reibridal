@@ -4,6 +4,7 @@ import { siteConfig } from '@/lib/config';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CookieBanner from '@/components/ui/CookieBanner';
+import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import { LocalBusinessSchema } from '@/components/seo/LocalBusinessSchema';
 
 export const metadata: Metadata = {
@@ -87,6 +88,7 @@ export default function RootLayout({
         <main>{children}</main>
         <Footer />
         <CookieBanner />
+        <GoogleAnalytics />
       </body>
     </html>
   );

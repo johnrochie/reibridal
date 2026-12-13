@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { siteConfig } from '@/lib/config';
+import { analyticsEnabled } from '@/lib/analytics';
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -98,6 +99,15 @@ export default function PrivacyPolicyPage() {
                   'Technical data such as IP address, device and pages requested, held in server logs by our host',
                   'Legitimate interests',
                 ],
+                ...(analyticsEnabled
+                  ? [
+                      [
+                        'To understand how the website is used',
+                        'With your consent: pages visited, device and browser type, approximate location and a shortened IP address, collected through Google Analytics cookies',
+                        'Consent, which you can withdraw at any time using Cookie Settings in the footer',
+                      ],
+                    ]
+                  : []),
                 [
                   'To remember your cookie choices',
                   'Your cookie preference, stored on your device',
@@ -135,6 +145,9 @@ export default function PrivacyPolicyPage() {
                 'Stripe: processes appointment deposits and any refunds.',
                 'Cloudflare: provides the Turnstile spam check on our booking form.',
                 'Vercel: hosts this website.',
+                ...(analyticsEnabled
+                  ? ['Google Analytics (Google): measures how the site is used, but only if you accept analytics cookies.']
+                  : []),
                 'Google Fonts: supplies the typefaces used on the site. Your browser requests them from Google, which receives your IP address.',
                 'Professional advisers, insurers, the authorities or others where the law requires, or to protect our legal rights.',
                 'A buyer of the business, if it were ever sold, who would use your data only as described here.',
@@ -159,6 +172,7 @@ export default function PrivacyPolicyPage() {
               {[
                 'Enquiries and appointment records: for up to 2 years after your appointment, or after your wedding date if you are a customer, in case you get back in touch.',
                 'Payment and accounting records: for 6 years, as Irish tax law requires.',
+                ...(analyticsEnabled ? ['Analytics data: Google Analytics keeps site usage data for 14 months, then deletes it.'] : []),
                 'Server logs and spam-check data: for the short periods set by our providers.',
               ].map((item) => (
                 <li key={item} className="flex items-start gap-3 text-sm font-light text-ivory/60">
