@@ -12,8 +12,8 @@ export const siteConfig = {
     city: 'Killorglin',
     county: 'Co. Kerry',
     country: 'Ireland',
-    /** Eircode — leave blank until confirmed. */
-    postcode: '',
+    /** Eircode (confirmed by the owners). */
+    postcode: 'V93 PN34',
   },
   /** Map coordinates for structured data — set once the exact shopfront location is confirmed. */
   geo: null as { lat: number; lng: number } | null,

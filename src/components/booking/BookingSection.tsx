@@ -19,6 +19,12 @@ export default function BookingSection() {
               {siteConfig.address.street}
               <br />
               {siteConfig.address.city}, {siteConfig.address.county}
+              {siteConfig.address.postcode && (
+                <>
+                  <br />
+                  {siteConfig.address.postcode}
+                </>
+              )}
             </address>
           </div>
           <div>
