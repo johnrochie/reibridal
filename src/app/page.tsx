@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
-import { getHeroDressSlides, getPublicDesigners } from '@/lib/catalogue';
+import { getHeroDressSlides, getPublicDesigners, getPublicGowns } from '@/lib/catalogue';
 import { getFeaturedTestimonials, getAllGalleryImages } from '@/sanity/queries';
 import { siteAssets } from '@/lib/media';
 import { siteConfig } from '@/lib/config';
@@ -16,15 +16,32 @@ export const metadata: Metadata = pageMetadata({
   absoluteTitle: true,
 });
 
+/**
+ * Homepage mosaic picks: one strong frame per gown, spread across all four
+ * designers and a mix of settings. First entry is the large feature tile.
+ * `image` is the index into that gown's photo list.
+ */
+const HOME_GALLERY_PICKS: { slug: string; image: number }[] = [
+  { slug: 'lenny-joey-caroline-takvorian', image: 0 },
+  { slug: 'alessia-anna-kara', image: 0 },
+  { slug: 'lumi-truvelle', image: 0 },
+  { slug: 'nova-caroline-takvorian', image: 0 },
+  { slug: 'evie-ja138', image: 0 },
+  { slug: 'liv-caroline-takvorian', image: 0 },
+  { slug: 'june-truvelle', image: 0 },
+  { slug: 'swan-caroline-takvorian', image: 0 },
+  { slug: 'melissa-anna-kara', image: 0 },
+];
+
 export default async function HomePage() {
-  const [heroSlides, designers, testimonials, galleryImages] = await Promise.all([
+  const [heroSlides, designers, testimonials, galleryImages, gowns] = await Promise.all([
     getHeroDressSlides(),
     getPublicDesigners(),
     getFeaturedTestimonials(),
     getAllGalleryImages(),
+    getPublicGowns(),
   ]);
   const featuredDesigners = designers.filter((designer) => designer.featured);
-  const heroGallery = galleryImages.slice(0, 4);
   const slides =
     heroSlides.length > 0
       ? heroSlides
@@ -175,9 +192,15 @@ export default async function HomePage() {
       )}
 
       {(() => {
-        const gallery =
-          heroGallery.length > 0
-            ? heroGallery.map((img) => ({
+        // Owner-uploaded Sanity gallery wins, but only once there are enough
+        // photos to fill the mosaic. Otherwise show a varied cut of the
+        // collection (different designers, settings and angles) instead of
+        // four near-identical frames.
+        // 9 = one 2x2 feature tile + 8 singles, which fills a 4-column grid.
+        const MOSAIC_SIZE = 9;
+        const sanityGallery =
+          galleryImages.length >= MOSAIC_SIZE
+            ? galleryImages.slice(0, MOSAIC_SIZE).map((img) => ({
                 media: {
                   provider: 'sanity' as const,
                   key: img.image.asset._ref,
@@ -185,51 +208,79 @@ export default async function HomePage() {
                   sanitySource: img.image,
                 },
                 alt: img.alt,
+                href: '/gallery',
+                caption: null as string | null,
               }))
-            : siteAssets.gallery.map((media) => ({ media, alt: media.alt || 'REI Bridal gallery' }));
+            : [];
+
+        const gownBySlug = new Map(gowns.map((gown) => [gown.slug, gown]));
+        const curatedGallery = HOME_GALLERY_PICKS.flatMap(({ slug, image }) => {
+          const gown = gownBySlug.get(slug);
+          const media = gown?.images[image]?.media;
+          if (!gown || !media) return [];
+          return [
+            {
+              media,
+              alt: `${gown.designer.name} wedding dress at REI Bridal`,
+              href: `/gowns/${gown.slug}`,
+              caption: gown.designer.name as string | null,
+            },
+          ];
+        });
+
+        const gallery =
+          sanityGallery.length > 0
+            ? sanityGallery
+            : curatedGallery.length >= 4
+              ? curatedGallery
+              : siteAssets.gallery.map((media) => ({
+                  media,
+                  alt: media.alt || 'REI Bridal gallery',
+                  href: '/gallery',
+                  caption: null as string | null,
+                }));
         return (
           <section className="py-24 px-6 lg:px-12 bg-charcoal-deep">
             <div className="max-w-8xl mx-auto">
               <div className="flex items-end justify-between mb-12">
                 <div>
                   <span className="section-label mb-3 block">Our Gallery</span>
-                  <h2 className="section-title">Real Brides, Real Moments</h2>
+                  <h2 className="section-title">From the Collection</h2>
                 </div>
-                <Link href="/gallery" className="hidden md:block nav-link text-ivory/60 hover:text-champagne">
-                  View Gallery →
+                <Link href="/gowns" className="hidden md:block nav-link text-ivory/60 hover:text-champagne">
+                  Browse All Gowns →
                 </Link>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
                 {gallery.map((img, i) => (
                   <Link
                     key={`${img.media.provider}-${img.media.key}`}
-                    href="/gallery"
-                    className={`relative overflow-hidden group bg-charcoal-light ${
-                      i === 0 ? 'row-span-2' : 'aspect-square'
+                    href={img.href}
+                    className={`relative overflow-hidden group bg-charcoal-light aspect-[3/4] ${
+                      i === 0 ? 'col-span-2 md:col-span-2 md:row-span-2' : ''
                     }`}
-                    style={{ aspectRatio: i === 0 ? '3/4' : '1/1' }}
                   >
                     <CatalogueImage
                       media={img.media}
                       alt={img.alt}
                       fill
-                      width={800}
-                      height={i === 0 ? 1200 : 800}
+                      width={i === 0 ? 1200 : 800}
+                      height={i === 0 ? 1600 : 1067}
                       intent="editorial"
                       className="transition-transform duration-700 group-hover:scale-105"
-                      sizes="(max-width: 768px) 50vw, 25vw"
+                      sizes={i === 0 ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 50vw, 25vw'}
                     />
-                    <div className="absolute inset-0 bg-charcoal-deep/0 group-hover:bg-charcoal-deep/30 transition-colors duration-500 flex items-center justify-center">
-                      <span className="text-xs tracking-widest uppercase text-ivory opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        View
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal-deep/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-4">
+                      <span className="text-xs tracking-widest uppercase text-ivory">
+                        {img.caption ?? 'View'}
                       </span>
                     </div>
                   </Link>
                 ))}
               </div>
               <div className="text-center mt-10 md:hidden">
-                <Link href="/gallery" className="btn-dark">
-                  View Full Gallery
+                <Link href="/gowns" className="btn-dark">
+                  Browse All Gowns
                 </Link>
               </div>
             </div>
