@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { getHeroDressSlides, getPublicDesigners, getPublicGowns } from '@/lib/catalogue';
 import { getFeaturedTestimonials, getAllGalleryImages } from '@/sanity/queries';
 import { siteAssets } from '@/lib/media';
 import { siteConfig } from '@/lib/config';
+import { comingSoonHostFromHeaders, isComingSoonHold } from '@/lib/coming-soon';
 import CatalogueImage from '@/components/media/CatalogueImage';
+import ComingSoonHold from '@/components/ui/ComingSoonHold';
 import HeroCarousel from '@/components/hero/HeroCarousel';
 
 export const metadata: Metadata = pageMetadata({
@@ -34,6 +37,10 @@ const HOME_GALLERY_PICKS: { slug: string; image: number }[] = [
 ];
 
 export default async function HomePage() {
+  if (isComingSoonHold({ host: comingSoonHostFromHeaders(headers()) })) {
+    return <ComingSoonHold />;
+  }
+
   const [heroSlides, designers, testimonials, galleryImages, gowns] = await Promise.all([
     getHeroDressSlides(),
     getPublicDesigners(),

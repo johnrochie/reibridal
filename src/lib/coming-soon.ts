@@ -24,6 +24,13 @@ export function hostnameFromHostHeader(host: string | null | undefined): string 
   return host.split(',')[0].trim().replace(/:\d+$/, '').toLowerCase();
 }
 
+/** Combine Host and X-Forwarded-Host the same way middleware does. */
+export function comingSoonHostFromHeaders(headerStore: {
+  get(name: string): string | null;
+}): string {
+  return [headerStore.get('host'), headerStore.get('x-forwarded-host')].filter(Boolean).join(',');
+}
+
 export function productionHosts(siteUrl: string = siteConfig.url): string[] {
   try {
     const host = new URL(siteUrl).hostname.toLowerCase();

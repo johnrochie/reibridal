@@ -3,7 +3,9 @@ import { isComingSoonHold } from '@/lib/coming-soon';
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === '/coming-soon') {
+  // Homepage stays on `/` during the hold so it can be indexed; inner routes
+  // still rewrite to the noindex Coming Soon screen.
+  if (pathname === '/coming-soon' || pathname === '/') {
     return NextResponse.next();
   }
 
